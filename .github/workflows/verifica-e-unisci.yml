@@ -1,0 +1,41 @@
+name: verifica e unisci
+
+# Su ogni richiesta di modifica: prove, controllo dei tipi e build.
+# Se viene dalla routine mensile (branch routine/*) e tocca solo elenchi dei
+# robot, fonti e date, la unisce da sola (scelta di Emanuele del 30/12/2026).
+# Pesi, controlli e testi per i clienti restano a lui: docs/fonti-ufficiali.md.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run verifica
+
+  unisci:
+    needs: verifica
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'routine/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tocca solo elenchi, fonti e date?
+        run: git fetch -q origin main && node bin/solo-elenco-e-fonti.mjs origin/main
+      - name: Unione automatica
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr merge "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --squash --delete-branch
