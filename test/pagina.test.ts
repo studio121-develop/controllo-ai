@@ -51,4 +51,19 @@ describe("pagina", () => {
     expect(c.map((x) => x.chiave)).toEqual(["noindex", "titolo", "descrizione", "h1"]);
     expect(c.every((x) => x.pagina === "https://rossi.it/preventivo/")).toBe(true);
   });
+  it("nosnippet e max-snippet:0 tengono la pagina fuori dalle risposte AI", () => {
+    const per = (html: string, x: string | null = null) => controllaPagina(html, "https://rossi.it/", x, true).find((c) => c.chiave === "snippet")!.esito;
+    expect(per(BUONA)).toBe("bene");
+    expect(per(BUONA.replace("<head>", '<head><meta name="robots" content="index, nosnippet">'))).toBe("male");
+    expect(per(BUONA.replace("<head>", '<head><meta name="googlebot" content="max-snippet:0">'))).toBe("male");
+    expect(per(BUONA.replace("<head>", '<head><meta name="robots" content="max-snippet:-1">'))).toBe("bene");
+    expect(per(BUONA, "nosnippet")).toBe("male");
+  });
+  it("ai-grounding:disallow toglie la pagina a Copilot, disallowextended no", () => {
+    const per = (html: string, x: string | null = null) => controllaPagina(html, "https://rossi.it/", x, true).find((c) => c.chiave === "copilot")!.esito;
+    expect(per(BUONA)).toBe("bene");
+    expect(per(BUONA.replace("<head>", '<head><meta name="bingbot" content="ai-grounding:disallow">'))).toBe("male");
+    expect(per(BUONA.replace("<head>", '<head><meta name="bingbot" content="ai-grounding:disallowextended">'))).toBe("bene");
+    expect(per(BUONA, "ai-grounding:disallow")).toBe("male");
+  });
 });

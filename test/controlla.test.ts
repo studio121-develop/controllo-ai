@@ -79,12 +79,12 @@ describe("controlla", () => {
 });
 
 describe("base dei controlli e «chi c'è dietro»", () => {
-  it("ogni controllo dichiara base e fonte; i dedotti pesano 1", async () => {
+  it("ogni controllo dichiara base e fonte; i dedotti pesano al massimo 1", async () => {
     const { controlla } = await import("../src/index.js");
     const html = `<html lang="it"><head><title>Molino Latina, farine di grani antichi a Giarratana</title><meta name="description" content="Farine biologiche macinate a pietra, spedizione in tutta Italia."></head><body><h1>Farine</h1><p>${"testo ".repeat(200)}</p><a href="/contatti/">Contatti</a><a href="/il-molino/">Il molino</a></body></html>`;
     const chiama = async (u: string) => new Response(u.endsWith("/") || u.includes("il-molino") || u.includes("contatti") ? html : "", { status: u.includes("robots") || u.includes("llms") || u.includes("sitemap") ? 404 : 200, headers: { "content-type": "text/html" } });
     const r = await controlla("molinolatina.com", { chiama, modalita: "rapido" });
-    for (const c of r.controlli) { expect(["documentato", "dedotto"]).toContain(c.base); expect(c.fonte.length).toBeGreaterThan(10); if (c.base === "dedotto") expect(c.peso).toBe(1); }
+    for (const c of r.controlli) { expect(["documentato", "dedotto"]).toContain(c.base); expect(c.fonte.length).toBeGreaterThan(10); if (c.base === "dedotto") expect(c.peso).toBeLessThanOrEqual(1); }
     const chi = r.controlli.find((c) => c.chiave === "chisiamo")!;
     expect(chi.esito).toBe("bene");
     expect(chi.dettaglio).toContain("una pagina che racconta chi siete");
@@ -97,5 +97,11 @@ describe("base dei controlli e «chi c'è dietro»", () => {
     const chi = r.controlli.find((c) => c.chiave === "chisiamo")!;
     expect(chi.esito).toBe("neutro");
     expect(chi.dettaglio).toContain("consigliata");
+  });
+  it("FAQ e llms.txt si mostrano ma non contano nel voto", async () => {
+    const { punteggio } = await import("../src/punteggio.js");
+    const base = { nome: "x", dettaglio: "", spiegazione: "", comeRisolvere: "", base: "documentato" as const, fonte: "x" };
+    const conti = [{ ...base, chiave: "titolo", esito: "bene" as const, peso: 2 as const }];
+    expect(punteggio([...conti, { ...base, chiave: "faq", esito: "male" as const, peso: 0 as const }, { ...base, chiave: "llms", esito: "male" as const, peso: 0 as const }])).toBe(100);
   });
 });

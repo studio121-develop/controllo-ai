@@ -63,12 +63,18 @@ export function leggiMeta(html) {
         h1,
         lang: /<html[^>]+lang=["']([a-zA-Z-]+)["']/i.exec(html)?.[1]?.toLowerCase() ?? null,
         noindex: /\bnoindex\b/i.test(robotsMeta),
+        snippetVietato: SNIPPET_VIETATO.test(robotsMeta),
+        groundingVietato: GROUNDING_VIETATO.test((meta(html, "bingbot") ?? "") + " " + (meta(html, "robots") ?? "")),
         canonical: /<link[^>]+rel=["']canonical["'][^>]*href=["']([^"']+)["']/i.exec(html)?.[1] ?? /<link[^>]+href=["']([^"']+)["'][^>]*rel=["']canonical["']/i.exec(html)?.[1] ?? null,
         og: { titolo: !!meta(html, "og:title"), descrizione: !!meta(html, "og:description"), immagine: !!meta(html, "og:image") },
         refresh: /<meta[^>]+http-equiv=["']refresh["']/i.test(html),
         parole: n, testo, chiEDove: chiEDove(html), linguaTesto: linguaDelTesto(testo), jsLento,
     };
 }
+/** nosnippet, o max-snippet:0: la pagina non può essere citata (Google AI Overviews e AI Mode, Apple). */
+const SNIPPET_VIETATO = /\bnosnippet\b|\bmax-snippet\s*:\s*0\b/i;
+/** Bing: niente risposte AI. «disallowextended» lascia Copilot, quindi non conta qui. */
+const GROUNDING_VIETATO = /\bai-grounding\s*:\s*disallow\b(?!extended)/i;
 const TITOLI_VUOTI = /^(home|homepage|benvenuti|welcome|index|untitled|senza titolo|nuovo sito|sito web)$/i;
 const DESCRIZIONI_VUOTE = /^(benvenut[oi] (nel|sul) (nostro )?sito|sito (web )?ufficiale|home ?page|descrizione|lorem ipsum)/i;
 /** I controlli sulla pagina. `home` accende quelli che valgono solo per la principale. */
@@ -104,6 +110,10 @@ export function controllaPagina(html, url, xRobots, home) {
         c.push(controllo("canonical", "La pagina indica il suo indirizzo ufficiale", !m.canonical ? "neutro" : altroDominio ? "male" : "bene", !m.canonical ? "non indicato: va bene, ma con www e senza www conviene dirlo" : altroDominio ? `punta a un altro sito (${canon.hostname}): Google e le AI attribuiscono la pagina a quello` : "indicato"));
         const og = [m.og.titolo, m.og.descrizione, m.og.immagine].filter(Boolean).length;
         c.push(controllo("og", "Anteprima per condivisioni e assistenti", og === 3 ? "bene" : og > 0 ? "neutro" : "male", og === 3 ? "titolo, descrizione e immagine presenti" : og > 0 ? "incompleta: manca " + [!m.og.titolo && "il titolo", !m.og.descrizione && "la descrizione", !m.og.immagine && "l'immagine"].filter(Boolean).join(", ") : "assente"));
+        const snippet = m.snippetVietato || SNIPPET_VIETATO.test(xRobots ?? "");
+        c.push(controllo("snippet", "Le risposte AI possono citare la pagina", snippet ? "male" : "bene", snippet ? "c'è «nosnippet» o «max-snippet:0»: Google e Apple non la usano nelle risposte AI" : "nessun divieto di citazione"));
+        const grounding = m.groundingVietato || GROUNDING_VIETATO.test(xRobots ?? "");
+        c.push(controllo("copilot", "Copilot può usare la pagina", grounding ? "male" : "bene", grounding ? "c'è «ai-grounding:disallow»: Bing non la usa nelle risposte AI" : "nessun divieto per le risposte AI di Bing"));
         if (m.refresh)
             c.push(controllo("refresh", "La pagina rimanda altrove da sola", "male", "c'è un rinvio automatico: le AI si fermano qui"));
     }

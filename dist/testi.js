@@ -22,6 +22,8 @@ export const SPIEGAZIONI = {
     sitemap: "La mappa del sito dice ai programmi quali pagine esistono: senza, ne trovano meno.",
     chisiamo: "Chi legge il sito, persona o AI, deve capire chi c'è dietro: chi siete, dove siete, come contattarvi. Non conta il nome della pagina, conta che l'informazione ci sia e sia raggiungibile dalla pagina principale.",
     pagine: "Le altre pagine importanti devono avere titolo e descrizione come la principale.",
+    snippet: "Con «nosnippet» la pagina chiede di non essere citata: Google e Apple la tengono fuori dalle loro risposte AI.",
+    copilot: "Con «ai-grounding:disallow» la pagina chiede a Bing di non usarla nelle risposte AI, Copilot compreso.",
 };
 export const SOLUZIONI = {
     raggiungibile: "Verificare hosting, DNS e certificato: la home deve rispondere 200 in meno di 8 secondi.",
@@ -47,6 +49,8 @@ export const SOLUZIONI = {
     sitemap: "Generare /sitemap.xml e dichiararla nel robots.txt.",
     chisiamo: "Rendere raggiungibile dalla home chi siete e dove siete: una pagina che lo racconti (qualunque nome abbia), oppure i dati dell'attività nella home o nel piede di pagina, meglio se anche nei dati strutturati.",
     pagine: "Dare a ogni pagina importante un <title> e una description propri.",
+    snippet: "Togliere «nosnippet» e «max-snippet:0» dal meta robots (o dall'intestazione X-Robots-Tag) della home; per escludere solo un pezzo usare data-nosnippet.",
+    copilot: "Togliere «ai-grounding:disallow» dal meta bingbot o dall'intestazione X-Robots-Tag; «ai-grounding:disallowextended» lascia comunque Copilot.",
 };
 /** Data dell'ultima verifica delle fonti. */
 export const FONTI_VERIFICATE_IL = "2026-12-30";
@@ -75,9 +79,11 @@ export const FONTI = {
     sitemap: { base: "documentato", fonte: "Google e Bing: la sitemap aiuta a scoprire le pagine." },
     chisiamo: { base: "documentato", fonte: "Google, «creare contenuti utili» e linee guida sulla qualità: informazioni chiare su chi gestisce il sito. Il nome della pagina è indifferente." },
     pagine: { base: "documentato", fonte: "Google Search Central: titolo e descrizione per ogni pagina." },
+    snippet: { base: "documentato", fonte: "Google, controlli per le funzioni AI della ricerca: nosnippet e max-snippet escludono la pagina da AI Overviews e AI Mode; Apple: nosnippet la esclude dalle risposte di Siri e Spotlight." },
+    copilot: { base: "documentato", fonte: "Bing Webmaster Blog, 30/10/2026: ai-grounding:disallow nel meta bingbot o in X-Robots-Tag, letto dal 1/2/2027." },
 };
 export const PESI = {
     raggiungibile: 3, antibot: 3, motori: 3, noindex: 3, robots: 3, testo: 3,
     titolo: 2, descrizione: 2, contatti: 2, schema: 2, redirect: 2, canonical: 1, googleai: 1,
-    h1: 1, lingua: 1, og: 1, refresh: 2, llms: 1, schemaCampi: 1, faq: 1, sitemap: 1, chisiamo: 1, pagine: 1,
+    h1: 1, lingua: 1, og: 1, refresh: 2, llms: 0, schemaCampi: 1, faq: 0, snippet: 2, copilot: 1, sitemap: 1, chisiamo: 1, pagine: 1,
 };
