@@ -7,7 +7,7 @@ export const SPIEGAZIONI: Record<string, string> = {
   redirect: "Un indirizzo che rimbalza fra www e non-www confonde chi legge e fa perdere pezzi.",
   robots: "Se il sito chiude la porta ai programmi che rispondono alle domande, ChatGPT e simili non possono leggerlo e non ti citano.",
   motori: "Google e Bing alimentano anche le risposte AI: chiuderli è sparire ovunque.",
-  googleai: "Google-Extended governa Gemini e le risposte AI di Google con le fonti: chiuderlo toglie visibilità lì.",
+  googleai: "Google-Extended decide se Gemini può usare i testi del sito: chiuderlo toglie visibilità su Gemini, non nelle risposte AI della ricerca Google.",
   noindex: "Un «noindex» dice a tutti: non mettermi nei risultati. Va bene sulle pagine di servizio, non sulla principale.",
   titolo: "Il titolo della pagina è la prima cosa che le AI e Google leggono: deve dire cosa fai, non solo come ti chiami.",
   descrizione: "Due righe che dicono cosa fai: senza, le AI devono indovinare.",
@@ -18,10 +18,10 @@ export const SPIEGAZIONI: Record<string, string> = {
   canonical: "L'indirizzo ufficiale evita che la stessa pagina conti due volte o venga attribuita a un altro sito.",
   og: "Quando il sito viene condiviso o citato da un assistente, l'anteprima con titolo, descrizione e immagine è il tuo biglietto da visita.",
   refresh: "Un rinvio automatico fa fermare i programmi prima di leggere qualcosa.",
-  llms: "Un file che riassume alle AI chi sei e cosa fai. È una proposta: nessuna grande AI ha dichiarato di leggerlo. Facoltativo.",
+  llms: "Un file che riassume alle AI chi sei e cosa fai. È una proposta: Google ha dichiarato che la sua ricerca non lo usa, le altre grandi AI non si sono espresse. Facoltativo.",
   schema: "Una scheda invisibile con nome, indirizzo e attività, scritta nel modo che le AI capiscono.",
   schemaCampi: "La scheda c'è ma è incompleta: le AI trovano il nome, non dove sei o come chiamarti.",
-  faq: "Le domande e risposte sono un formato comodo da citare. Consigliato, non richiesto.",
+  faq: "Le domande e risposte sono un formato comodo da leggere. Google non mostra più i risultati FAQ da maggio 2026: facoltativo.",
   sitemap: "La mappa del sito dice ai programmi quali pagine esistono: senza, ne trovano meno.",
   chisiamo: "Chi legge il sito, persona o AI, deve capire chi c'è dietro: chi siete, dove siete, come contattarvi. Non conta il nome della pagina, conta che l'informazione ci sia e sia raggiungibile dalla pagina principale.",
   pagine: "Le altre pagine importanti devono avere titolo e descrizione come la principale.",
@@ -33,7 +33,7 @@ export const SOLUZIONI: Record<string, string> = {
   redirect: "Un solo redirect 301 da http e da www (o non-www) verso l'indirizzo canonico; niente catene.",
   robots: "Nel robots.txt togliere i Disallow per i bot che rispondono (OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot, Claude-User). Bloccare GPTBot/ClaudeBot/CCBot resta una scelta legittima.",
   motori: "Nel robots.txt non bloccare mai Googlebot e Bingbot sulla home e sulle pagine pubbliche.",
-  googleai: "Se si vuole comparire su Gemini e nelle risposte AI di Google, togliere il Disallow a Google-Extended.",
+  googleai: "Se si vuole comparire su Gemini, togliere il Disallow a Google-Extended. Per le risposte AI della ricerca Google conta l'impostazione «Search generative AI» in Search Console.",
   noindex: "Rimuovere il meta robots noindex (o l'intestazione X-Robots-Tag) dalla home e dalle pagine che devono comparire.",
   titolo: "<title> di 30-65 caratteri: cosa fai + dove + nome, es. «Serramenti in PVC e alluminio a Ragusa · Rossi».",
   descrizione: "<meta name=\"description\"> di 90-160 caratteri, specifica, diversa dal titolo.",
@@ -54,16 +54,16 @@ export const SOLUZIONI: Record<string, string> = {
 };
 
 /** Data dell'ultima verifica delle fonti. */
-export const FONTI_VERIFICATE_IL = "2026-09-18";
+export const FONTI_VERIFICATE_IL = "2026-12-30";
 
 /** Su cosa poggia ogni controllo. «documentato» = fonte pubblica del produttore; «dedotto» = buona pratica, nessuna AI dichiara di usarla. */
 export const FONTI: Record<string, { base: "documentato" | "dedotto"; fonte: string }> = {
   raggiungibile: { base: "documentato", fonte: "Ogni robot legge solo pagine che rispondono: documentazione dei crawler OpenAI, Anthropic, Google." },
-  antibot: { base: "documentato", fonte: "OpenAI e Anthropic documentano che i loro robot non superano sfide anti-bot; Cloudflare offre la verifica dei bot AI." },
+  antibot: { base: "documentato", fonte: "OpenAI e Anthropic: i loro robot non superano le sfide anti-bot; Google Search Central (11/11/2026): i crawler non passano le verifiche generiche di CDN e firewall." },
   redirect: { base: "documentato", fonte: "Google Search Central: reindirizzamenti e catene." },
-  robots: { base: "documentato", fonte: "OpenAI (GPTBot, ChatGPT-User, OAI-SearchBot), Anthropic (ClaudeBot, Claude-User, Claude-SearchBot), Perplexity (PerplexityBot, Perplexity-User): rispettano robots.txt." },
+  robots: { base: "documentato", fonte: "Rispettano robots.txt: OpenAI (OAI-SearchBot, GPTBot), Anthropic (ClaudeBot, Claude-SearchBot), Perplexity (PerplexityBot), Meta (Meta-ExternalAgent, Meta-WebIndexer), Mistral (MistralAI-Index, MistralAI-Training), DuckDuckGo (DuckAssistBot). Chi agisce su richiesta di una persona (ChatGPT-User, Perplexity-User, Meta-ExternalFetcher) può non rispettarlo. Pagine dei produttori lette il 30/12/2026." },
   motori: { base: "documentato", fonte: "Le risposte AI di Google e Copilot di Bing attingono ai rispettivi indici (documentazione Google AI Overviews e Bing)." },
-  googleai: { base: "documentato", fonte: "Google: Google-Extended governa l'uso dei contenuti per Gemini e le risposte AI con fonti." },
+  googleai: { base: "documentato", fonte: "Google, pagina Google-Extended (24/11/2026): governa Gemini e Vertex AI, non AI Overviews e AI Mode, che dipendono dall'impostazione «Search generative AI» di Search Console." },
   noindex: { base: "documentato", fonte: "Google Search Central: noindex esclude dall'indice, e le risposte AI di Google nascono dall'indice." },
   titolo: { base: "documentato", fonte: "Google Search Central: titoli descrittivi; le risposte AI di Google usano gli stessi segnali della ricerca." },
   descrizione: { base: "documentato", fonte: "Google Search Central: meta description." },
@@ -74,10 +74,10 @@ export const FONTI: Record<string, { base: "documentato" | "dedotto"; fonte: str
   canonical: { base: "documentato", fonte: "Google Search Central: URL canonico." },
   og: { base: "dedotto", fonte: "Open Graph è usato da chat e social per le anteprime; nessuna AI documenta di usarlo per citare." },
   refresh: { base: "documentato", fonte: "Google Search Central: meta refresh sconsigliato, usare redirect lato server." },
-  llms: { base: "dedotto", fonte: "llms.txt è una proposta (llmstxt.org); nessuna delle grandi AI ha dichiarato di leggerlo. Facoltativo." },
-  schema: { base: "documentato", fonte: "Google Search Central: dati strutturati; Microsoft Bing: lo schema aiuta i modelli a capire i contenuti." },
+  llms: { base: "dedotto", fonte: "llms.txt è una proposta (llmstxt.org). Google, guida all'ottimizzazione per le AI: la ricerca Google non lo usa. Nessuna dichiarazione da OpenAI, Anthropic, Perplexity, Microsoft." },
+  schema: { base: "documentato", fonte: "Google, guida all'ottimizzazione per le AI: i dati strutturati non sono richiesti e non serve un markup speciale, ma restano utili per la ricerca; Bing: lo schema aiuta a capire i contenuti." },
   schemaCampi: { base: "documentato", fonte: "Google: proprietà consigliate di LocalBusiness/Organization." },
-  faq: { base: "dedotto", fonte: "Il formato domanda-risposta è comodo da citare; Google ha ridotto i risultati FAQ dal 2023. Consigliato, non richiesto." },
+  faq: { base: "dedotto", fonte: "Google ha tolto i risultati FAQ (7/5/2026) e la loro documentazione (15/6/2026). Nessuna AI dichiara di preferire le FAQ." },
   sitemap: { base: "documentato", fonte: "Google e Bing: la sitemap aiuta a scoprire le pagine." },
   chisiamo: { base: "documentato", fonte: "Google, «creare contenuti utili» e linee guida sulla qualità: informazioni chiare su chi gestisce il sito. Il nome della pagina è indifferente." },
   pagine: { base: "documentato", fonte: "Google Search Central: titolo e descrizione per ogni pagina." },

@@ -3,7 +3,7 @@ import type { Peso } from "./tipi.js";
 export declare const SPIEGAZIONI: Record<string, string>;
 export declare const SOLUZIONI: Record<string, string>;
 /** Data dell'ultima verifica delle fonti. */
-export declare const FONTI_VERIFICATE_IL = "2026-09-18";
+export declare const FONTI_VERIFICATE_IL = "2026-12-30";
 /** Su cosa poggia ogni controllo. «documentato» = fonte pubblica del produttore; «dedotto» = buona pratica, nessuna AI dichiara di usarla. */
 export declare const FONTI: Record<string, {
     base: "documentato" | "dedotto";
