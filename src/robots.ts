@@ -5,13 +5,21 @@
  * dell'elenco: va rivisto ogni tre mesi.
  */
 
-export const ELENCO_ROBOT_AGGIORNATO_IL = "2026-09-17";
+export const ELENCO_ROBOT_AGGIORNATO_IL = "2026-12-30";
 
 /** Chi RISPONDE alle domande delle persone: porta citazioni e visite. Bloccarlo è un problema. */
-export const ROBOT_CHE_RISPONDONO = ["OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Perplexity-User", "Claude-SearchBot", "Claude-User", "Meta-ExternalAgent", "Amazonbot", "DuckAssistBot", "YouBot", "MistralAI-User"] as const;
-/** Chi si ADDESTRA sui testi: non porta nessuno. Bloccarlo è una scelta. */
-export const ROBOT_CHE_SI_ADDESTRANO = ["GPTBot", "ClaudeBot", "CCBot", "Bytespider", "Applebot-Extended", "omgili", "Diffbot", "cohere-ai", "anthropic-ai", "Meta-ExternalFetcher"] as const;
-/** Google-Extended: governa Gemini e le risposte AI di Google con fonti. A metà strada: bloccarlo costa visibilità su Gemini. */
+export const ROBOT_CHE_RISPONDONO = ["OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Perplexity-User", "Claude-SearchBot", "Claude-User", "Claude-Agent", "Google-Agent", "Meta-WebIndexer", "Meta-ExternalFetcher", "Amazonbot", "DuckAssistBot", "YouBot", "MistralAI-User", "MistralAI-Index"] as const;
+/**
+ * Chi si ADDESTRA sui testi: non porta nessuno. Bloccarlo è una scelta.
+ * `__usage_ai-training` non è un robot: è il segnale comune «non addestrarti sui miei testi»
+ * (bozza IETF; Anthropic lo rispetta dal 30/10/2026, Google e Bing lo leggeranno dal 2027).
+ * Meta-ExternalAgent sta qui: Meta lo dichiara per addestrare i modelli e indicizzare.
+ */
+export const ROBOT_CHE_SI_ADDESTRANO = ["GPTBot", "ClaudeBot", "CCBot", "Bytespider", "Applebot-Extended", "omgili", "Diffbot", "cohere-ai", "anthropic-ai", "Meta-ExternalAgent", "MistralAI-Training", "__usage_ai-training"] as const;
+/**
+ * Google-Extended: governa l'uso dei testi per Gemini (app e Vertex AI), non le risposte AI della ricerca
+ * (AI Overviews e AI Mode), che dipendono da Googlebot e dall'impostazione «Search generative AI» di Search Console.
+ */
 export const ROBOT_GOOGLE_AI = ["Google-Extended"] as const;
 /** I motori classici, che oggi alimentano anche le risposte AI (AI Overview, Copilot). Bloccarli è grave. */
 export const MOTORI = ["Googlebot", "Bingbot"] as const;
