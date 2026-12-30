@@ -24,6 +24,8 @@ export type Meta = Readonly<{
     h1: readonly string[];
     lang: string | null;
     noindex: boolean;
+    snippetVietato: boolean;
+    groundingVietato: boolean;
     canonical: string | null;
     og: {
         titolo: boolean;

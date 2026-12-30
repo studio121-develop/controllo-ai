@@ -1,6 +1,6 @@
 export type Esito = "bene" | "male" | "neutro";
-/** Peso di un controllo nel punteggio: 3 = decisivo, 2 = importante, 1 = utile. */
-export type Peso = 1 | 2 | 3;
+/** Peso di un controllo nel punteggio: 3 = decisivo, 2 = importante, 1 = utile, 0 = si mostra ma non conta nel voto. */
+export type Peso = 0 | 1 | 2 | 3;
 export type Controllo = Readonly<{
     chiave: string;
     nome: string;
